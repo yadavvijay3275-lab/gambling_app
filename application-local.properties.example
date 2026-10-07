@@ -1,0 +1,6 @@
+# Optional local MySQL configuration.
+# Keep real credentials in this ignored local file or environment variables, never in Git.
+spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/felt_table}
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD:}
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver

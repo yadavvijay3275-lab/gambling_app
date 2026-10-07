@@ -1,0 +1,35 @@
+# Build output
+target/
+
+# Local Maven repository/cache
+.m2/
+
+# IDE files
+.idea/
+*.iml
+.vscode/*
+
+# Local Java runtime (keep the project repository source-only)
+/oracleJdk-27/
+
+# Logs and local environment/configuration
+*.log
+.env
+.env.*
+application-local.properties
+application-secret.properties
+
+# Dependencies
+node_modules/
+
+# OS temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+~$*
