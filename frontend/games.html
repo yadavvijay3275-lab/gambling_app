@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="api-base-url" content="%VITE_API_BASE_URL%">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Felt Table - Games Lounge</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .game-station {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .station-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .station-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gold);
+            font-size: 1.5rem;
+        }
+        .game-arena {
+            background: rgba(14, 59, 46, 0.25);
+            border: 1px dashed var(--felt-green-light);
+            border-radius: var(--radius-sm);
+            padding: 2.5rem 1rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .slots-display {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            font-size: 3rem;
+            margin: 1rem 0;
+        }
+        .slot-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--gold);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.75rem;
+            min-width: 90px;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.8);
+        }
+        .cups-display {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            font-size: 3.5rem;
+            margin: 1rem 0;
+        }
+        .cup-btn {
+            background: transparent;
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .cup-btn:hover {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .bet-input {
+            max-width: 160px;
+            text-align: center;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <a href="index.html" class="nav-brand">
+            <span class="icon">♠</span> The Felt Table
+        </a>
+
+        <div class="nav-user-info">
+            <div class="user-badge">
+                <span>Player:</span> <strong id="userNameDisplay">Guest Player</strong>
+            </div>
+
+            <div class="balance-pill">
+                <span class="coin-icon">🪙</span>
+                <span id="userBalanceDisplay">50,000</span> Credits
+            </div>
+
+            <small id="refillCountdown" aria-live="polite" hidden></small>
+            <nav class="nav-links">
+                <a href="index.html" class="btn btn-outline">Dashboard</a>
+                <a href="history.html" class="btn btn-outline">History</a>
+                <button type="button" class="btn btn-danger-outline" id="btnLogout">Sign Out</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="hero-section">
+            <h1 class="hero-title">Casino Lounge Games</h1>
+            <p class="hero-subtitle">Enjoy a collection of interactive games using virtual demo credits. Play, explore and have fun!</p>
+        </div>
+
+        <!-- Game 1: Slot Machine -->
+        <section class="game-station" id="slot">
+            <div class="station-header">
+                <h2><span>🎰</span> Slot Machine</h2>
+                <span class="game-tag">Payout: 2x (Double) / 5x (Triple)</span>
+            </div>
+
+            <div class="game-arena">
+                <div class="slots-display">
+                    <div class="slot-box" id="slot1">🍒</div>
+                    <div class="slot-box" id="slot2">⭐</div>
+                    <div class="slot-box" id="slot3">🔔</div>
+                </div>
+                <p id="slotStatus" style="color: var(--text-muted);">Pull the lever to spin the reels!</p>
+            </div>
+
+            <div class="controls-row">
+                <input type="number" id="slotBet" class="form-input bet-input" value="1000" min="1" step="100" placeholder="Bet Amount">
+                <button type="button" class="btn btn-primary" id="btnSpinSlot">Spin Reels</button>
+            </div>
+        </section>
+
+        <!-- Game 2: Guess the Number -->
+        <section class="game-station" id="guess">
+            <div class="station-header">
+                <h2><span>🔢</span> Guess the Number</h2>
+                <span class="game-tag">Payout: 5x Jackpot</span>
+            </div>
+
+            <div class="game-arena">
+                <h3 style="margin-bottom: 1rem; color: var(--gold-light);">Pick a secret number from 1 to 10</h3>
+                <div style="font-size: 3rem; margin: 1rem 0;" id="guessDisplay">❓</div>
+                <p id="guessStatus" style="color: var(--text-muted);">Submit your bet and chosen number.</p>
+            </div>
+
+            <div class="controls-row">
+                <input type="number" id="guessInput" class="form-input bet-input" value="7" min="1" max="10" placeholder="Number (1-10)">
+                <input type="number" id="guessBet" class="form-input bet-input" value="1000" min="1" step="100" placeholder="Bet Amount">
+                <button type="button" class="btn btn-primary" id="btnPlayGuess">Place Guess</button>
+            </div>
+        </section>
+
+        <!-- Game 3: Three Cups -->
+        <section class="game-station" id="cups">
+            <div class="station-header">
+                <h2><span>🥤</span> Three Cups</h2>
+                <span class="game-tag">Payout: 3x Multiplier</span>
+            </div>
+
+            <div class="game-arena">
+                <div class="cups-display">
+                    <button type="button" class="cup-btn" data-cup="1">🥤<div style="font-size: 0.9rem; color: var(--gold);">Cup 1</div></button>
+                    <button type="button" class="cup-btn" data-cup="2">🥤<div style="font-size: 0.9rem; color: var(--gold);">Cup 2</div></button>
+                    <button type="button" class="cup-btn" data-cup="3">🥤<div style="font-size: 0.9rem; color: var(--gold);">Cup 3</div></button>
+                </div>
+                <p id="cupsStatus" style="color: var(--text-muted);">Select one of the three cups above to reveal the prize.</p>
+            </div>
+
+            <div class="controls-row">
+                <input type="number" id="cupsBet" class="form-input bet-input" value="1000" min="1" step="100" placeholder="Bet Amount">
+                <button type="button" class="btn btn-primary" id="btnPlayCups">Pick Cup</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 The Felt Table. All Rights Reserved. Virtual Demo Credits Only — No Real-Money Gambling.</p>
+    </footer>
+    <script src="/js/api-config.js"></script>
+    <script src="js/refill.js"></script>
+    
+    <script src="js/games.js"></script>
+</body>
+</html>
+

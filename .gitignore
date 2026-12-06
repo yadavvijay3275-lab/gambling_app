@@ -1,5 +1,9 @@
 # Build output
 target/
+frontend/dist/
+/backend/data/*.mv.db
+/backend/data/*.trace.db
+/backend/data/*.lock.db
 
 # Local Maven repository/cache
 .m2/
@@ -13,9 +17,13 @@ target/
 /oracleJdk-27/
 
 # Logs and local environment/configuration
+logs/
+*.pid
+.mvn-settings-temp.xml
 *.log
 .env
 .env.*
+!.env.example
 application-local.properties
 application-secret.properties
 

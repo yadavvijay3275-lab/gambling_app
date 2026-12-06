@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="api-base-url" content="%VITE_API_BASE_URL%">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Felt Table - Game History</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <a href="index.html" class="nav-brand">
+            <span class="icon">♠</span> The Felt Table
+        </a>
+
+        <div class="nav-user-info">
+            <div class="user-badge">
+                <span>Player:</span> <strong id="userNameDisplay">Guest Player</strong>
+            </div>
+
+            <div class="balance-pill">
+                <span class="coin-icon">🪙</span>
+                <span id="userBalanceDisplay">50,000</span> Credits
+            </div>
+
+            <nav class="nav-links">
+                <a href="index.html" class="btn btn-outline">Dashboard</a>
+                <a href="games.html" class="btn btn-outline">Games</a>
+                <button type="button" class="btn btn-danger-outline" id="btnLogout">Sign Out</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="hero-section">
+            <h1 class="hero-title">Your Game History</h1>
+            <p class="hero-subtitle">Review all your previous game rounds, bets placed, and rewards earned.</p>
+        </div>
+
+        <div class="table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Game</th>
+                        <th>Bet (Credits)</th>
+                        <th>Outcome</th>
+                        <th>Reward Won</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <tr>
+                        <td>2026-10-07 01:45</td>
+                        <td><strong>Three Cups</strong></td>
+                        <td>1,000</td>
+                        <td><span class="badge-win">WIN</span></td>
+                        <td>+3,000</td>
+                    </tr>
+                    <tr>
+                        <td>2026-10-07 01:42</td>
+                        <td><strong>Slot Machine</strong></td>
+                        <td>1,000</td>
+                        <td><span class="badge-win">WIN</span></td>
+                        <td>+2,000</td>
+                    </tr>
+                    <tr>
+                        <td>2026-10-07 01:40</td>
+                        <td><strong>Guess the Number</strong></td>
+                        <td>1,000</td>
+                        <td><span class="badge-loss">LOSS</span></td>
+                        <td>0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 The Felt Table — Educational College Project. Virtual demo credits only.</p>
+    </footer>
+    <script src="/js/api-config.js"></script>
+    <script src="js/history.js"></script>
+</body>
+</html>
+

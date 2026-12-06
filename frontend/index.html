@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="api-base-url" content="%VITE_API_BASE_URL%">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Felt Table - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <header class="navbar">
+        <a href="index.html" class="nav-brand">
+            <span class="icon">♠</span> The Felt Table
+        </a>
+
+        <div class="nav-user-info">
+            <div class="user-badge" id="userBadge">
+                <span>Player:</span> <strong id="userNameDisplay">Guest Player</strong>
+            </div>
+
+            <div class="balance-pill" id="balancePill">
+                <span class="coin-icon">🪙</span>
+                <span id="userBalanceDisplay">50,000</span> Credits
+            </div>
+
+            <small id="refillCountdown" aria-live="polite" hidden></small>
+            <nav class="nav-links">
+                <a href="games.html" class="btn btn-outline">Games</a>
+                <a href="history.html" class="btn btn-outline" id="btnHistory">History</a>
+                <button type="button" class="btn btn-danger-outline" id="btnLogout">Sign Out</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Body -->
+    <main class="container">
+        <section class="hero-section">
+            <h1 class="hero-title">Welcome to The Felt Table</h1>
+            <p class="hero-subtitle">
+                Welcome to The Felt Table! Enjoy interactive games using virtual demo credits. No real-money wagering or cash prizes.
+            </p>
+        </section>
+
+        <!-- Three Game Cards -->
+        <section class="games-grid">
+            <!-- Game Card 1: Slot Machine -->
+            <article class="game-card">
+                <span class="game-tag">CLASSIC GAMES</span>
+                <div class="game-icon">🎰</div>
+                <h3>Slot Machine</h3>
+                <p>Spin the reels and match symbols like Cherries, Bells, and Sevens to win virtual demo credits!</p>
+                <a href="games.html#slot" class="btn btn-primary btn-block">Play Slots</a>
+            </article>
+
+            <!-- Game Card 2: Guess the Number -->
+            <article class="game-card">
+                <span class="game-tag">NUMBER CHALLENGE</span>
+                <div class="game-icon">🔢</div>
+                <h3>Guess the Number</h3>
+                <p>Pick a number between 1 and 10. If your guess matches the revealed number, earn 5x your virtual demo credits!</p>
+                <a href="games.html#guess" class="btn btn-primary btn-block">Play Guess Number</a>
+            </article>
+
+            <!-- Game Card 3: Three Cups -->
+            <article class="game-card">
+                <span class="game-tag">PUZZLE CHALLENGE</span>
+                <div class="game-icon">🥤</div>
+                <h3>Three Cups</h3>
+                <p>Watch the cups shuffle and choose Cup 1, 2, or 3 to discover where the hidden prize is!</p>
+                <a href="games.html#cups" class="btn btn-primary btn-block">Play Three Cups</a>
+            </article>
+        </section>
+
+        <!-- Recent History Section -->
+        <section style="margin-top: 3.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <h2 style="font-size: 1.4rem; color: var(--gold);">Recent Games</h2>
+                <a href="history.html" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.4rem 0.9rem;">View All History &rarr;</a>
+            </div>
+
+            <div class="table-container">
+                <div id="recentHistoryStatus" style="padding: 1.5rem; text-align: center; color: var(--text-muted); display: none;"></div>
+                <table class="history-table" id="recentHistoryTable">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Game</th>
+                            <th>Bet</th>
+                            <th>Outcome</th>
+                            <th>Reward</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentHistoryBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.75rem;">Loading recent games...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 The Felt Table. All Rights Reserved. Virtual Demo Credits Only — No Real-Money Gambling.</p>
+    </footer>
+    <script src="/js/api-config.js"></script>
+    <script src="js/refill.js"></script>
+    
+    <script src="js/app.js"></script>
+</body>
+</html>
+
