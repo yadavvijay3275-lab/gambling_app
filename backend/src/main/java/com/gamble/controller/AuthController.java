@@ -114,7 +114,9 @@ public class AuthController {
         Long userId = (Long) session.getAttribute(AuthService.SESSION_USER_ID);
 
         return authService.findLoggedInUser(userId)
-                .map(user -> ResponseEntity.ok(success("Logged-in user found", user)))
+                .map(user -> ResponseEntity.ok()
+                        .header("Cache-Control", "no-store, no-cache, must-revalidate")
+                        .body(success("Logged-in user found", user)))
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error("Please login first")));
     }
 

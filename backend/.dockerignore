@@ -1,0 +1,11 @@
+target/
+data/
+logs/
+.m2/
+application-local.properties
+maven-local-settings.xml
+*.log
+.env
+.env.*
+!.env.example
+application-secret.properties

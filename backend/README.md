@@ -10,9 +10,9 @@ Prerequisites: Java 17 and Maven.
 mvn spring-boot:run
 ```
 
-Run that command from `backend/`. The API listens on `http://localhost:8080`. The ignored `application-local.properties` selects file-backed H2 at `backend/data/felt_table`; registered accounts, credit balances, and history survive backend restarts. The database files are ignored by Git.
+Run that command from `backend/`. The API listens on `http://localhost:8080`.
 
-For PostgreSQL, configure `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and optionally `DB_DRIVER` from `.env.example`, or configure the ignored `application-local.properties.example` values locally. Spring Boot updates the JPA schema at startup.
+Configure PostgreSQL using `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_DRIVER` environment variables (see `.env.example` and `application-local.properties.example`) so registered accounts, credit balances, and history persist across backend restarts. Spring Boot updates the JPA schema at startup.
 
 The database migration `database/migrations/20261206000100_enforce_case_insensitive_identity.sql` adds case-insensitive unique indexes for usernames and emails. Apply it to PostgreSQL before deploying the updated backend. It does not delete or rewrite accounts; it reports an error if case-only duplicates already exist so they can be reviewed explicitly.
 

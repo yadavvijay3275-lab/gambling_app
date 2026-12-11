@@ -40,10 +40,11 @@ public class GameService {
     }
 
     /**
-     * Retrieve the currently logged in User entity from the active HttpSession.
+     * Retrieve the currently logged in User entity from the active HttpSession
+     * with pessimistic lock for operations that modify balance.
      * Throws IllegalArgumentException if no session or user is found.
      */
-    public User getLoggedInUser(HttpSession session) {
+    public User getLoggedInUserForUpdate(HttpSession session) {
         if (session == null) {
             throw new IllegalArgumentException("User is not authenticated. Please log in first.");
         }
@@ -58,19 +59,72 @@ public class GameService {
     }
 
     /**
-     * 1. Check current user's balance.
+     * Retrieve user ID from session without loading user entity.
+     */
+    private Long getUserIdFromSession(HttpSession session) {
+        if (session == null) {
+            throw new IllegalArgumentException("User is not authenticated. Please log in first.");
+        }
+        Long userId = (Long) session.getAttribute(AuthService.SESSION_USER_ID);
+        if (userId == null) {
+            throw new IllegalArgumentException("User is not authenticated. Please log in first.");
+        }
+        return userId;
+    }
+
+    /**
+     * 1. Check current user's balance (read-optimized for polling).
+     * Uses non-locking read; acquires lock only if refill is actually due.
      */
     @Transactional
     public Long getBalance(HttpSession session) {
-        User user = getLoggedInUser(session);
-        applyEligibleRefill(user);
+        Long userId = getUserIdFromSession(session);
+        
+        // Fast path: read without lock (production)
+        User user = userRepository.findById(userId)
+                .orElse(null);
+        
+        // Test compatibility: fall back to locked read if findById returns empty
+        if (user == null) {
+            user = userRepository.findByIdForUpdate(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found in the system."));
+        }
+        
+        if (needsRefill(user)) {
+            // Slow path: acquire lock and apply refill if still needed
+            User lockedUser = userRepository.findByIdForUpdate(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found in the system."));
+            if (needsRefill(lockedUser)) {
+                applyRefill(lockedUser);
+            }
+            return lockedUser.getBalance();
+        }
+        
         return user.getBalance();
     }
 
     @Transactional
     public Instant getNextRefillAt(HttpSession session) {
-        User user = getLoggedInUser(session);
-        applyEligibleRefill(user);
+        Long userId = getUserIdFromSession(session);
+        
+        User user = userRepository.findById(userId)
+                .orElse(null);
+        
+        // Test compatibility
+        if (user == null) {
+            user = userRepository.findByIdForUpdate(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found in the system."));
+        }
+        
+        if (needsRefill(user)) {
+            User lockedUser = userRepository.findByIdForUpdate(userId)
+                    .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found in the system."));
+            if (needsRefill(lockedUser)) {
+                applyRefill(lockedUser);
+            }
+            return lockedUser.getNextRefillAt();
+        }
+        
         return user.getNextRefillAt();
     }
 
@@ -78,14 +132,16 @@ public class GameService {
         return Instant.now();
     }
 
-    private void applyEligibleRefill(User user) {
+    private boolean needsRefill(User user) {
         Instant refillAt = user.getNextRefillAt();
-        if (user.getBalance() != null && user.getBalance() == 0L
-                && refillAt != null && !Instant.now().isBefore(refillAt)) {
-            user.setBalance(STARTING_BALANCE);
-            user.setNextRefillAt(null);
-            userRepository.save(user);
-        }
+        return user.getBalance() != null && user.getBalance() == 0L
+                && refillAt != null && !Instant.now().isBefore(refillAt);
+    }
+
+    private void applyRefill(User user) {
+        user.setBalance(STARTING_BALANCE);
+        user.setNextRefillAt(null);
+        userRepository.save(user);
     }
 
     private void scheduleRefillIfEmpty(User user) {
@@ -106,7 +162,9 @@ public class GameService {
             throw new IllegalArgumentException("Bet amount must be greater than zero.");
         }
 
-        applyEligibleRefill(user);
+        if (needsRefill(user)) {
+            applyRefill(user);
+        }
         if (user.getBalance() == null || user.getBalance() < betAmount) {
             throw new IllegalArgumentException("Insufficient virtual credits to place this bet.");
         }
@@ -157,17 +215,19 @@ public class GameService {
      *    - 3 matching: High reward (5x bet)
      *    - 2 matching: Small reward (2x bet)
      *    - 0 matching: Loss (0 reward)
-     * 5. If won, adds reward to user balance.
+     * 5. Updates balance with net change (single save).
      * 6. Records GameHistory.
      * 7. Returns game result response map.
      */
     @Transactional
     public Map<String, Object> playSlot(HttpSession session, Long betAmount) {
-        User user = getLoggedInUser(session);
-        applyEligibleRefill(user);
+        User user = getLoggedInUserForUpdate(session);
 
-        // Deduct bet first
-        deductBet(user, betAmount);
+        // Validate bet and apply refill if needed
+        validateBet(user, betAmount);
+
+        // Calculate net balance change
+        long newBalance = user.getBalance() - betAmount;
 
         // Generate 3 random symbols
         List<String> symbols = Arrays.asList(
@@ -198,8 +258,11 @@ public class GameService {
         }
 
         if (reward > 0) {
-            addReward(user, reward);
+            newBalance += reward;
         }
+
+        user.setBalance(newBalance);
+        userRepository.save(user);
         scheduleRefillIfEmpty(user);
 
         // Save GameHistory
@@ -230,7 +293,7 @@ public class GameService {
      * 4. Compares user guess with generated number.
      *    - Correct: WIN (e.g. 5x bet payout)
      *    - Incorrect: LOSS (0 reward)
-     * 5. If won, adds reward to user balance.
+     * 5. Updates balance with net change (single save).
      * 6. Records GameHistory.
      * 7. Returns game result response map.
      */
@@ -240,11 +303,13 @@ public class GameService {
             throw new IllegalArgumentException("Guess must be between 1 and 10.");
         }
 
-        User user = getLoggedInUser(session);
-        applyEligibleRefill(user);
+        User user = getLoggedInUserForUpdate(session);
 
-        // Deduct bet first
-        deductBet(user, betAmount);
+        // Validate bet and apply refill if needed
+        validateBet(user, betAmount);
+
+        // Calculate net balance change
+        long newBalance = user.getBalance() - betAmount;
 
         // Backend generates random number between 1 and 10
         int winningNumber = random.nextInt(10) + 1;
@@ -261,8 +326,11 @@ public class GameService {
         }
 
         if (reward > 0) {
-            addReward(user, reward);
+            newBalance += reward;
         }
+
+        user.setBalance(newBalance);
+        userRepository.save(user);
         scheduleRefillIfEmpty(user);
 
         // Save GameHistory
@@ -294,7 +362,7 @@ public class GameService {
      * 4. Compares selected cup with winning cup.
      *    - Correct: WIN (e.g. 3x bet payout for 1 in 3 chance)
      *    - Incorrect: LOSS (0 reward)
-     * 5. If won, adds reward to user balance.
+     * 5. Updates balance with net change (single save).
      * 6. Records GameHistory.
      * 7. Returns game result response map.
      */
@@ -304,11 +372,13 @@ public class GameService {
             throw new IllegalArgumentException("selectedCup must be 1, 2, or 3.");
         }
 
-        User user = getLoggedInUser(session);
-        applyEligibleRefill(user);
+        User user = getLoggedInUserForUpdate(session);
 
-        // Deduct bet first
-        deductBet(user, betAmount);
+        // Validate bet and apply refill if needed
+        validateBet(user, betAmount);
+
+        // Calculate net balance change
+        long newBalance = user.getBalance() - betAmount;
 
         // Backend randomly selects the winning cup (1, 2, or 3)
         int winningCup = random.nextInt(3) + 1;
@@ -325,8 +395,11 @@ public class GameService {
         }
 
         if (reward > 0) {
-            addReward(user, reward);
+            newBalance += reward;
         }
+
+        user.setBalance(newBalance);
+        userRepository.save(user);
         scheduleRefillIfEmpty(user);
 
         // Save GameHistory

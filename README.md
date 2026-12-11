@@ -27,7 +27,7 @@ cd frontend
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173/login.html` or `http://127.0.0.1:5173/register.html`. The backend listens on `http://localhost:8080`. The ignored `backend/application-local.properties` uses a file-backed H2 database under `backend/data/`, so local accounts, balances, and history persist across backend restarts.
+Open `http://127.0.0.1:5173/login.html` or `http://127.0.0.1:5173/register.html`. The backend listens on `http://localhost:8080` and connects to PostgreSQL using `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_DRIVER` environment variables so accounts, balances, and history persist across backend restarts. Keep credentials out of tracked files.
 
 ## Configuration
 

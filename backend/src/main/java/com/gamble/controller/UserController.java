@@ -30,7 +30,9 @@ public class UserController {
             response.put("balance", balance);
             response.put("nextRefillAt", gameService.getNextRefillAt(session));
             response.put("serverTime", gameService.serverTime());
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok()
+                    .header("Cache-Control", "no-store, no-cache, must-revalidate")
+                    .body(response);
         } catch (IllegalArgumentException ex) {
             Map<String, Object> errorResponse = new LinkedHashMap<>();
             errorResponse.put("error", ex.getMessage());
